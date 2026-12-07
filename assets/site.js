@@ -3,7 +3,7 @@ const CONFIG=Object.assign({owner:'',repo:'',branch:'main',dataPath:'data/site.j
 const CONTENT_KEYS=['categories','projects','people','papers','relationTypes','relations'];
 const state={categories:[],projects:[],people:[],papers:[],relationTypes:[],relations:[],
  admin:false,adminTab:'projects',editing:null,draftRelations:[],draftIcon:null,
- token:null,sha:null,saving:false,error:null,retryable:false,loadError:null};
+ editingItem:null,token:null,sha:null,saving:false,error:null,retryable:false,loadError:null};
 function loadContent(data){CONTENT_KEYS.forEach(key=>{state[key]=Array.isArray(data[key])?data[key]:[];});}
 function contentForSaving(){
  const copy={};
@@ -23,12 +23,14 @@ const ICONS={
 };
 const $=selector=>document.querySelector(selector);
 const esc=text=>String(text??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+/* Only http(s) links are ever put into the page; anything else (for example javascript:) is dropped. */
+const safeUrl=url=>/^https?:\/\//i.test(String(url||'').trim())?String(url).trim():'';
 const slug=text=>String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const cat=id=>state.categories.find(c=>c.id===id)||{id:'',name:'Unsorted',hue:220,blurb:''};
 const project=id=>state.projects.find(p=>p.id===id);
 const person=id=>state.people.find(p=>p.id===id);
 const visibleProjects=()=>state.projects.filter(p=>p.status==='public');
-const stageStyle=categoryId=>`style="--h:${cat(categoryId).hue}"`;
+const stageStyle=categoryId=>`style="--h:${Number(cat(categoryId).hue)||0}"`;
 function iconHtml(p){
  const picture=p.iconData||p.iconFile;
  const inner=picture?`<img src="${esc(picture)}" alt="">`:`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[p.icon]||ICONS.shape}</svg>`;
@@ -45,7 +47,8 @@ function authorsText(paper){
  return paper.authors.map(id=>person(id)?.name||id).join(', ');
 }
 function paperItem(paper,withProjects){
- const title=paper.url?`<a href="${esc(paper.url)}">${esc(paper.title)}</a>`:esc(paper.title);
+ const paperUrl=safeUrl(paper.url);
+ const title=paperUrl?`<a href="${esc(paperUrl)}">${esc(paper.title)}</a>`:esc(paper.title);
  const projects=withProjects?paper.projects.map(project).filter(p=>p&&p.status==='public').map(projectChip).join(', '):'';
  return `<li>${esc(authorsText(paper))}. ${title}. ${esc(paper.venue)}${paper.year?', '+esc(paper.year):''}.${projects?` <span class="m">Project: ${projects}</span>`:''}</li>`;
 }
@@ -74,8 +77,8 @@ function renderProject(id){
   return r.from===id?`<li>${esc(p.name)} ${esc(r.type)} ${projectChip(other)}.</li>`:`<li>${projectChip(other)} ${esc(r.type)} ${esc(p.name)}.</li>`;
  }).join('');
  const info=[['Step',esc(cat(p.category).name)]];
- if(p.repo)info.push(['Code',`<a href="${esc(p.repo)}">GitHub</a>`]);
- if(p.site)info.push(['Website',`<a href="${esc(p.site)}">Project site</a>`]);
+ if(safeUrl(p.repo))info.push(['Code',`<a href="${esc(safeUrl(p.repo))}">GitHub</a>`]);
+ if(safeUrl(p.site))info.push(['Website',`<a href="${esc(safeUrl(p.site))}">Project site</a>`]);
  if(people.length)info.push(['People',people.map(pp=>esc(pp.name)).join(', ')]);
  if(p.inGraph)info.push(['Graph','<a href="#graph">Show in graph</a>']);
  $('#v-project').innerHTML=`<div class="article">
@@ -96,7 +99,8 @@ function renderPapers(){
 function renderPeople(){
  const rows=state.people.map(pp=>{
   const projects=visibleProjects().filter(p=>peopleOfProject(p.id).some(x=>x.id===pp.id));
-  const name=pp.link?`<a href="${esc(pp.link)}">${esc(pp.name)}</a>`:esc(pp.name);
+  const personUrl=safeUrl(pp.link);
+  const name=personUrl?`<a href="${esc(personUrl)}">${esc(pp.name)}</a>`:esc(pp.name);
   return `<tr><td>${name}</td><td>${projects.map(projectChip).join(', ')}</td></tr>`;
  }).join('');
  $('#v-people').innerHTML=`<h1>People</h1><p>Who worked on which tool, taken from the author lists of the papers.</p><div class="tw"><table class="t"><thead><tr><th scope="col">Name</th><th scope="col">Projects</th></tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -168,7 +172,7 @@ function renderGraph(){
   return `<line class="edge${edge.custom?' custom':''}" data-a="${esc(edge.a)}" data-b="${esc(edge.b)}" x1="${first.x.toFixed(1)}" y1="${first.y.toFixed(1)}" x2="${second.x.toFixed(1)}" y2="${second.y.toFixed(1)}">${edge.label?`<title>${esc(edge.label)}</title>`:''}</line>`;
  }).join('');
  const nodeSvg=graph.nodes.map(n=>{
-  const stage=n.hue!=null?` stage" style="--h:${n.hue}`:'';
+  const stage=n.hue!=null?` stage" style="--h:${Number(n.hue)||0}`:'';
   let shape,labelY;
   if(n.type==='project'){shape='<circle class="shape" r="15"/>';labelY=30;}
   else if(n.type==='class'){shape='<rect class="shape" x="-13" y="-13" width="26" height="26" rx="5"/>';labelY=28;}
@@ -321,30 +325,46 @@ function projectForm(){
   <div class="w btns" style="margin:0"><button class="btn" type="submit">Save project</button><button class="btn ghost" type="button" data-act="cancel-edit">Cancel</button></div>
  </form>`;
 }
+function editedItem(kind,list){
+ return state.editingItem&&state.editingItem.kind===kind?list.find(item=>item.id===state.editingItem.id)||null:null;
+}
+function itemButtons(kind,id){
+ return `<button class="btn ghost small" data-act="edit-item" data-kind="${kind}" data-id="${esc(id)}">Edit</button><button class="btn ghost small" data-act="remove-${kind}" data-id="${esc(id)}">Remove</button>`;
+}
+function formButtons(editing,label){
+ return `<div class="w btns"><button class="btn" type="submit">${editing?'Save '+label:'Add '+label}</button>${editing?'<button class="btn ghost" type="button" data-act="cancel-item">Cancel</button>':''}</div>`;
+}
 function paperAdmin(){
- return `<ul class="rows">${state.papers.map(paper=>`<li><span>${esc(paper.title)} <small>${esc(paper.year||'')}</small></span><button class="btn ghost small" data-act="remove-paper" data-id="${esc(paper.id)}">Remove</button></li>`).join('')}</ul>
+ const editing=editedItem('paper',state.papers);
+ const authorNames=editing?editing.authors.map(id=>person(id)?.name||id).join(', '):'';
+ return `<ul class="rows">${state.papers.map(paper=>`<li><span>${esc(paper.title)} <small>${esc(paper.year||'')}</small></span>${itemButtons('paper',paper.id)}</li>`).join('')}</ul>
+ <h2>${editing?'Edit paper':'Add a paper'}</h2>
  <form class="f" id="paper-form">
-  <label class="w">Title<input type="text" id="paf-title" required></label>
-  <label class="w">Authors, separated by commas<input type="text" id="paf-authors" placeholder="Jin Ke, Maribel Acosta"></label>
-  <label>Venue<input type="text" id="paf-venue"></label>
-  <label>Year<input type="number" id="paf-year" min="2000" max="2100"></label>
-  <label class="w">Link<input type="url" id="paf-url"></label>
-  <fieldset><legend>Describes these projects</legend>${state.projects.map(p=>`<label class="check"><input type="checkbox" id="paf-p-${esc(p.id)}" name="paper-project" value="${esc(p.id)}"> ${esc(p.name)}</label>`).join('')}</fieldset>
-  <div class="w"><button class="btn" type="submit">Add paper</button></div>
+  <label class="w">Title<input type="text" id="paf-title" required value="${esc(editing?.title||'')}"></label>
+  <label class="w">Authors, separated by commas<input type="text" id="paf-authors" placeholder="Jin Ke, Maribel Acosta" value="${esc(authorNames)}"></label>
+  <label>Venue<input type="text" id="paf-venue" value="${esc(editing?.venue||'')}"></label>
+  <label>Year<input type="number" id="paf-year" min="2000" max="2100" value="${esc(editing?.year||'')}"></label>
+  <label class="w">Link<input type="url" id="paf-url" value="${esc(editing?.url||'')}"></label>
+  <fieldset><legend>Describes these projects</legend>${state.projects.map(p=>`<label class="check"><input type="checkbox" id="paf-p-${esc(p.id)}" name="paper-project" value="${esc(p.id)}"${editing&&editing.projects.includes(p.id)?' checked':''}> ${esc(p.name)}</label>`).join('')}</fieldset>
+  ${formButtons(editing,'paper')}
  </form>`;
 }
 function peopleAdmin(){
- return `<ul class="rows">${state.people.map(pp=>`<li><span>${esc(pp.name)}</span><button class="btn ghost small" data-act="remove-person" data-id="${esc(pp.id)}">Remove</button></li>`).join('')}</ul>
- <form class="f" id="person-form"><label>Name<input type="text" id="pef-name" required></label><label>Link (optional)<input type="url" id="pef-link"></label><div class="w"><button class="btn" type="submit">Add person</button></div></form>`;
+ const editing=editedItem('person',state.people);
+ return `<ul class="rows">${state.people.map(pp=>`<li><span>${esc(pp.name)}</span>${itemButtons('person',pp.id)}</li>`).join('')}</ul>
+ <h2>${editing?'Edit person':'Add a person'}</h2>
+ <form class="f" id="person-form"><label>Name<input type="text" id="pef-name" required value="${esc(editing?.name||'')}"></label><label>Link (optional)<input type="url" id="pef-link" value="${esc(editing?.link||'')}"></label>${formButtons(editing,'person')}</form>`;
 }
 function classAdmin(){
- return `<ul class="rows">${state.categories.map(c=>`<li class="stage" ${stageStyle(c.id)}><span class="chip">${esc(c.name)}</span><span><small>${esc(c.blurb)}${c.lifecycle?' · lifecycle step':''}</small></span><button class="btn ghost small" data-act="remove-class" data-id="${esc(c.id)}">Remove</button></li>`).join('')}</ul>
+ const editing=editedItem('class',state.categories);
+ return `<ul class="rows">${state.categories.map(c=>`<li class="stage" ${stageStyle(c.id)}><span class="chip">${esc(c.name)}</span><span><small>${esc(c.blurb)}${c.lifecycle?' · lifecycle step':''}</small></span>${itemButtons('class',c.id)}</li>`).join('')}</ul>
+ <h2>${editing?'Edit class':'Add a class'}</h2>
  <form class="f" id="class-form">
-  <label>Name<input type="text" id="cf-name" required></label>
-  <label>Colour in the graph<input type="range" id="cf-hue" min="0" max="359" value="200"></label>
-  <label class="w">Short description<input type="text" id="cf-blurb"></label>
-  <label class="check w"><input type="checkbox" id="cf-lifecycle"> A step in the life of a shape (shown in the track on the landing page)</label>
-  <div class="w"><button class="btn" type="submit">Add class</button></div>
+  <label>Name<input type="text" id="cf-name" required value="${esc(editing?.name||'')}"></label>
+  <label>Colour in the graph<input type="range" id="cf-hue" min="0" max="359" value="${editing?Number(editing.hue)||0:200}"></label>
+  <label class="w">Short description<input type="text" id="cf-blurb" value="${esc(editing?.blurb||'')}"></label>
+  <label class="check w"><input type="checkbox" id="cf-lifecycle"${editing&&editing.lifecycle?' checked':''}> A step in the life of a shape</label>
+  ${formButtons(editing,'class')}
  </form>
  <p class="hint" style="margin-top:14px">A class with projects in it cannot be removed.</p>`;
 }
@@ -365,9 +385,11 @@ document.addEventListener('click',event=>{
  const act=target.dataset.act,id=target.dataset.id;
  let message='';
  if(act!=='retry'){state.error=null;state.retryable=false;}
- if(act==='leave'){state.admin=false;state.token=null;state.sha=null;state.editing=null;state.error=null;}
+ if(act==='leave'){state.admin=false;state.token=null;state.sha=null;state.editing=null;state.editingItem=null;state.error=null;}
+ else if(act==='edit-item')state.editingItem={kind:target.dataset.kind,id};
+ else if(act==='cancel-item')state.editingItem=null;
  else if(act==='retry')message='Update site content';
- else if(act==='tab'){state.adminTab=target.dataset.tab;state.editing=null;}
+ else if(act==='tab'){state.adminTab=target.dataset.tab;state.editing=null;state.editingItem=null;}
  else if(act==='edit')startEdit(id);
  else if(act==='cancel-edit')state.editing=null;
  else if(act==='pick-icon'){state.draftIcon={icon:target.dataset.icon};keepFormAndRerender();return;}
@@ -376,6 +398,7 @@ document.addEventListener('click',event=>{
  else if(act.startsWith('remove-')){
   if(act==='remove-class'&&state.projects.some(p=>p.category===id)){target.textContent='Still has projects';return;}
   if(target.dataset.armed!=='yes'){target.dataset.armed='yes';target.textContent='Click again to remove';return;}
+  state.editingItem=null;
   if(act==='remove-project'){
    message=`Remove project ${project(id)?.name||id}`;
    state.projects=state.projects.filter(p=>p.id!==id);
@@ -428,24 +451,38 @@ document.addEventListener('submit',async event=>{
    return found.id;
   });
   const projects=[...document.querySelectorAll('input[name="paper-project"]:checked')].map(box=>box.value);
-  let paperId='paper-'+slug(value('paf-title')).slice(0,40);
-  while(state.papers.some(paper=>paper.id===paperId))paperId+='-2';
-  state.papers.push({id:paperId,title:value('paf-title'),authors,venue:value('paf-venue'),year:+value('paf-year')||'',url:value('paf-url'),projects});
-  message=`Add paper ${value('paf-title')}`;
+  const fields={title:value('paf-title'),authors,venue:value('paf-venue'),year:+value('paf-year')||'',url:value('paf-url'),projects};
+  const existing=editedItem('paper',state.papers);
+  if(existing){Object.assign(existing,fields);message=`Update paper ${fields.title}`;}
+  else{
+   let paperId='paper-'+slug(fields.title).slice(0,40);
+   while(state.papers.some(paper=>paper.id===paperId))paperId+='-2';
+   state.papers.push(Object.assign({id:paperId},fields));
+   message=`Add paper ${fields.title}`;
+  }
  }
  if(formId==='person-form'){
-  const name=value('pef-name');
-  if(state.people.some(pp=>pp.name.toLowerCase()===name.toLowerCase())){state.error=`${name} is already in the list.`;renderAdmin();return;}
-  let personId=slug(name)||'person';
-  while(person(personId))personId+='-2';
-  state.people.push({id:personId,name,link:value('pef-link')});
-  message=`Add ${name}`;
+  const name=value('pef-name'),existing=editedItem('person',state.people);
+  if(state.people.some(pp=>pp!==existing&&pp.name.toLowerCase()===name.toLowerCase())){state.error=`${name} is already in the list.`;renderAdmin();return;}
+  if(existing){Object.assign(existing,{name,link:value('pef-link')});message=`Update ${name}`;}
+  else{
+   let personId=slug(name)||'person';
+   while(person(personId))personId+='-2';
+   state.people.push({id:personId,name,link:value('pef-link')});
+   message=`Add ${name}`;
+  }
  }
  if(formId==='class-form'){
-  let id=slug(value('cf-name'))||'class';while(state.categories.some(c=>c.id===id))id+='-2';
-  state.categories.push({id,name:value('cf-name'),blurb:value('cf-blurb'),hue:+value('cf-hue'),lifecycle:$('#cf-lifecycle').checked});
-  message=`Add class ${value('cf-name')}`;
+  const fields={name:value('cf-name'),blurb:value('cf-blurb'),hue:+value('cf-hue'),lifecycle:$('#cf-lifecycle').checked};
+  const existing=editedItem('class',state.categories);
+  if(existing){Object.assign(existing,fields);message=`Update class ${fields.name}`;}
+  else{
+   let id=slug(fields.name)||'class';while(state.categories.some(c=>c.id===id))id+='-2';
+   state.categories.push(Object.assign({id},fields));
+   message=`Add class ${fields.name}`;
+  }
  }
+ if(message)state.editingItem=null;
  if(message)await saveChanges(message,pendingIcon);
 });
 
