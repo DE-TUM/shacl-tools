@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHACL Tools · Data Engineering Group, TUM</title>
+<meta name="description" content="Open-source SHACL tools from the Data Engineering Group at the Technical University of Munich.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <a class="brand" href="#home"><b>SHACL Tools</b><span>Data Engineering Group · TUM</span></a>
+  <nav id="sidenav" aria-label="Projects"></nav>
+  <ul class="more">
+    <li><a href="#papers" data-nav="papers">Papers</a></li>
+    <li><a href="#people" data-nav="people">People</a></li>
+    <li><a href="#graph" data-nav="graph">Graph</a></li>
+    <li><a href="#admin" data-nav="admin">Admin</a></li>
+  </ul>
+</aside>
+<main>
+
+<section class="view" id="v-home">
+  <h1>SHACL tools from the Data Engineering Group</h1>
+  <p>This site lists the open-source SHACL tools built by the Data Engineering Group at the Technical University of Munich. Each tool supports one step of working with SHACL shapes: writing them, reading them, validating data against them, or analysing the results.</p>
+  <h2>What SHACL is</h2>
+  <p>The Shapes Constraint Language (SHACL) is a W3C Recommendation for validating RDF knowledge graphs. A shapes graph states the conditions the data has to meet. A validator checks a data graph against the shapes graph and returns a validation report that lists every violation.</p>
+  <h2>Projects</h2>
+  <p>The projects are grouped by the step they support. Select a project for a full description, its code and its papers.</p>
+  <p class="err" id="loaderror" role="alert" hidden></p>
+  <div class="tw"><table class="t" id="ptable"></table></div>
+  <h2>More</h2>
+  <p>The <a href="#papers">papers</a> behind the tools and the <a href="#people">people</a> who built them have their own pages. The <a href="#graph">graph</a> shows how projects, papers and people connect.</p>
+</section>
+
+<section class="view" id="v-project" hidden></section>
+<section class="view" id="v-papers" hidden></section>
+<section class="view" id="v-people" hidden></section>
+
+<section class="view" id="v-graph" hidden>
+  <h1>Graph</h1>
+  <p>How projects, steps, papers and people connect. Point at a node to see its neighbours; select a project to open its page.</p>
+  <div class="gbar">
+    <label><input type="checkbox" id="g-papers" checked> Papers</label>
+    <label><input type="checkbox" id="g-people" checked> People</label>
+    <span class="key"><i style="border-radius:50%"></i>project</span>
+    <span class="key"><i style="border-radius:3px"></i>step</span>
+    <span class="key"><i style="transform:rotate(45deg) scale(.8)"></i>paper</span>
+    <span class="key"><i style="border-radius:50%;transform:scale(.6)"></i>person</span>
+  </div>
+  <div class="gwrap"><svg id="gsvg" viewBox="0 0 960 620" role="img" aria-label="Graph of projects, steps, papers and people"></svg></div>
+</section>
+
+<section class="view" id="v-admin" hidden></section>
+
+</main>
+</div>
+
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+{
+  "categories": [
+    {
+      "id": "author",
+      "name": "Author",
+      "blurb": "Write shapes without knowing the syntax by heart.",
+      "hue": 28,
+      "lifecycle": true
+    },
+    {
+      "id": "understand",
+      "name": "Understand",
+      "blurb": "Read what an existing shape requires.",
+      "hue": 184,
+      "lifecycle": true
+    },
+    {
+      "id": "optimise",
+      "name": "Optimise validation",
+      "blurb": "Cut the work down before a validator runs.",
+      "hue": 262,
+      "lifecycle": true
+    },
+    {
+      "id": "analyse",
+      "name": "Analyse results",
+      "blurb": "Find where and why the data fails.",
+      "hue": 332,
+      "lifecycle": true
+    },
+    {
+      "id": "benchmark",
+      "name": "Benchmarks",
+      "blurb": "Measure how well SHACL tooling works.",
+      "hue": 95,
+      "lifecycle": false
+    }
+  ],
+  "projects": [
+    {
+      "id": "shacl-wizard",
+      "name": "SHACL-Wizard",
+      "category": "author",
+      "icon": "wand",
+      "status": "public",
+      "inGraph": true,
+      "tagline": "Build SHACL shapes by answering questions.",
+      "description": "SHACL-Wizard guides you through the creation of a shape step by step. You answer questions about what your data should look like, and the wizard maps each answer to the matching SHACL constraint components. It supports users with different levels of SHACL experience.",
+      "input": "Your answers to the wizard’s questions.",
+      "output": "A SHACL shapes graph.",
+      "repo": "https://github.com/DE-TUM/shacl-wizard",
+      "site": ""
+    },
+    {
+      "id": "shaclear",
+      "name": "SHACLear",
+      "category": "understand",
+      "icon": "speech",
+      "status": "public",
+      "inGraph": true,
+      "tagline": "Read a SHACL shape in plain language.",
+      "description": "SHACLear translates SHACL shapes into natural-language explanations using a large language model. Paste or upload a shape and get a text that says what the shape requires.",
+      "input": "A SHACL shape, pasted or uploaded.",
+      "output": "A natural-language explanation of the shape.",
+      "repo": "https://github.com/DE-TUM/SHACLear",
+      "site": "https://de-tum.github.io/shaclear-site/"
+    },
+    {
+      "id": "re-shacl",
+      "name": "Re-SHACL",
+      "category": "optimise",
+      "icon": "brain",
+      "status": "public",
+      "inGraph": true,
+      "tagline": "SHACL validation that takes reasoning into account.",
+      "description": "Re-SHACL validates SHACL shapes on knowledge graphs where reasoning matters, for example when entities are linked with owl:sameAs. It reduces execution time, improves the accuracy of the validation reports, and can be combined with existing validators.",
+      "input": "A data graph and a shapes graph.",
+      "output": "A validation report, with runtime and violation counts.",
+      "repo": "https://github.com/DE-TUM/Re-SHACL",
+      "site": ""
+    },
+    {
+      "id": "upshacl",
+      "name": "UpSHACL",
+      "category": "optimise",
+      "icon": "delta",
+      "status": "public",
+      "inGraph": true,
+      "tagline": "After an update, revalidate only what changed.",
+      "description": "UpSHACL is a validation pipeline for knowledge graphs that change over time. Instead of validating the whole graph again after each update, it computes the part of the graph that the inserted and deleted triples can affect. Any standard SHACL engine, such as PySHACL, then validates that smaller graph.",
+      "input": "The data graph, the shapes graph, and the inserted and deleted triples.",
+      "output": "A reduced data graph for a SHACL validator.",
+      "repo": "https://github.com/DE-TUM/UpSHACL",
+      "site": ""
+    },
+    {
+      "id": "shacl-dashboard",
+      "name": "SHACL Dashboard",
+      "category": "analyse",
+      "icon": "chart",
+      "status": "public",
+      "inGraph": true,
+      "tagline": "Explore validation reports of large knowledge graphs.",
+      "description": "SHACL Dashboard visualises SHACL validation results. It breaks violations down by shape, path, focus node and constraint type, so data engineers can find and fix the problems in their RDF data. It reads from a triple store (Virtuoso, Fuseki or Stardog) and also offers a REST API.",
+      "input": "A triple store holding the shapes graph and the validation report.",
+      "output": "Interactive charts and tables of the violations.",
+      "repo": "https://github.com/DE-TUM/shacl-dashboard",
+      "site": ""
+    },
+    {
+      "id": "nl2shacl",
+      "name": "NL2SHACL-Framework",
+      "category": "benchmark",
+      "icon": "scale",
+      "status": "public",
+      "inGraph": true,
+      "tagline": "Benchmark natural-language-to-SHACL translation.",
+      "description": "An extensible framework for building NL2SHACL datasets and evaluating translation systems. It pairs reference shapes with natural-language descriptions and ontology snippets, lets you plug in any translator, and compares the translated shapes with the references on validity, structural similarity and semantic equivalence.",
+      "input": "Existing SHACL shapes and ontologies, plus a translation system to test.",
+      "output": "A benchmark dataset and evaluation scores.",
+      "repo": "https://github.com/DE-TUM/NL2SHACL-Framework",
+      "site": ""
+    }
+  ],
+  "people": [
+    {
+      "id": "maribel-acosta",
+      "name": "Maribel Acosta"
+    },
+    {
+      "id": "jin-ke",
+      "name": "Jin Ke"
+    },
+    {
+      "id": "zenon-zacouris",
+      "name": "Zenon Zacouris"
+    },
+    {
+      "id": "johannes-maekelburg",
+      "name": "Johannes Mäkelburg"
+    },
+    {
+      "id": "beyrem-hadj-fredj",
+      "name": "Beyrem Hadj Fredj"
+    },
+    {
+      "id": "ahmed-karakaya",
+      "name": "Ahmed Karakaya"
+    },
+    {
+      "id": "yuchen-zhou",
+      "name": "Yuchen Zhou"
+    },
+    {
+      "id": "simon-jost",
+      "name": "Simon Jost"
+    },
+    {
+      "id": "romit-kheni",
+      "name": "Romit Kheni"
+    }
+  ],
+  "papers": [
+    {
+      "id": "paper-wizard",
+      "title": "SHACL-Wizard: Guided Creation of SHACL Shapes",
+      "authors": [
+        "jin-ke",
+        "beyrem-hadj-fredj",
+        "ahmed-karakaya",
+        "johannes-maekelburg",
+        "zenon-zacouris",
+        "maribel-acosta"
+      ],
+      "venue": "CEUR Workshop Proceedings, Vol. 4348",
+      "year": 2026,
+      "url": "https://ceur-ws.org/Vol-4348/paper91.pdf",
+      "projects": [
+        "shacl-wizard"
+      ]
+    },
+    {
+      "id": "paper-shaclear",
+      "title": "SHACLear: A SHACL to Natural Language Translator",
+      "authors": [
+        "yuchen-zhou",
+        "simon-jost",
+        "romit-kheni",
+        "maribel-acosta"
+      ],
+      "venue": "CEUR Workshop Proceedings, Vol. 4348",
+      "year": 2026,
+      "url": "https://ceur-ws.org/Vol-4348/paper92.pdf",
+      "projects": [
+        "shaclear"
+      ]
+    },
+    {
+      "id": "paper-nl2shacl",
+      "title": "NL2SHACL-Bench: A Benchmark Suite for Natural Language to SHACL Translation",
+      "authors": [],
+      "venue": "arXiv 2608.07530",
+      "year": 2026,
+      "url": "https://arxiv.org/abs/2608.07530",
+      "projects": [
+        "nl2shacl"
+      ]
+    },
+    {
+      "id": "paper-upshacl",
+      "title": "UpSHACL: Targeted Constraint Validation for Updates over Knowledge Graphs",
+      "authors": [],
+      "venue": "ISWC",
+      "year": 2025,
+      "url": "https://doi.org/10.1007/978-3-032-09527-5_7",
+      "projects": [
+        "upshacl"
+      ]
+    },
+    {
+      "id": "paper-dashboard",
+      "title": "SHACL Dashboard: Analyzing Data Quality Reports over Large-Scale Knowledge Graphs",
+      "authors": [],
+      "venue": "Evaluation data on Zenodo",
+      "year": 2025,
+      "url": "https://zenodo.org/records/15400008",
+      "projects": [
+        "shacl-dashboard"
+      ]
+    },
+    {
+      "id": "paper-reshacl",
+      "title": "Efficient Validation of SHACL Shapes with Reasoning",
+      "authors": [
+        "jin-ke",
+        "zenon-zacouris",
+        "maribel-acosta"
+      ],
+      "venue": "PVLDB 17",
+      "year": 2024,
+      "url": "https://www.vldb.org/pvldb/vol17/p3589-acosta.pdf",
+      "projects": [
+        "re-shacl"
+      ]
+    }
+  ],
+  "relationTypes": [
+    "builds on",
+    "used together with",
+    "evaluated by",
+    "successor of"
+  ],
+  "relations": []
+}
